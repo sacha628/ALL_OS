@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>ALL OS — System Simulator</title>
+<style>
+:root{--accent:#6d8cff;--glass:rgba(18,25,43,.78);--line:rgba(255,255,255,.14);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:#f7f8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;background:#101729}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.09);border-radius:12px;padding:10px 14px}button:hover{background:rgba(255,255,255,.17)}
+#desktop{position:relative;height:100vh;min-height:540px;background:radial-gradient(ellipse at 22% 20%,#4562a7 0,transparent 35%),radial-gradient(ellipse at 80% 75%,#7c4d9d 0,transparent 34%),linear-gradient(135deg,#111a35,#182d50 55%,#121a30);transition:background .3s}
+#desktop[data-os="macOS"]{background:radial-gradient(ellipse at 75% 20%,#e49a7d,transparent 35%),linear-gradient(135deg,#253c66,#7c5c86,#e09a7a)}
+#desktop[data-os="Linux"]{background:radial-gradient(ellipse at 50% 10%,#d56a3d,transparent 36%),linear-gradient(140deg,#291d38,#3e315f,#171d31)}
+#desktop[data-os="Android"]{background:radial-gradient(ellipse at 70% 25%,#39a68c,transparent 35%),linear-gradient(140deg,#0e3948,#145e72,#13263d)}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(8,13,26,.22);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)}
+.brand{font-weight:800;letter-spacing:.12em}.brand span{color:#9eb4ff}.topright{display:flex;gap:14px;align-items:center;color:#e1e7ff;font-size:13px}
+#icons{padding:24px;display:grid;grid-template-columns:repeat(auto-fill,90px);gap:18px;width:min(460px,100%)}
+.desktop-icon{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;padding:8px 3px}.desktop-icon .emoji{font-size:34px;filter:drop-shadow(0 5px 8px #0005)}
+#dock{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:9px;background:rgba(9,14,27,.64);border:1px solid var(--line);border-radius:19px;backdrop-filter:blur(20px);box-shadow:0 12px 40px #0005}
+.dockbtn{width:46px;height:46px;padding:0;font-size:23px;border-radius:13px}
+#start{display:none;position:absolute;bottom:82px;left:50%;transform:translateX(-50%);width:min(430px,calc(100vw - 28px));padding:18px;background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(24px);box-shadow:0 20px 70px #0008}
+#start.show{display:block}.starthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.apps button{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px}
+.window{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:min(610px,calc(100vw - 28px));max-height:68vh;overflow:auto;background:rgba(19,27,46,.94);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px #0009;backdrop-filter:blur(24px);display:none}
+.window.open{display:block}.winbar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);font-weight:650}.winbody{padding:20px;line-height:1.55}.close{padding:5px 10px;border-radius:9px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{padding:14px;border:1px solid var(--line);border-radius:14px;background:#ffffff0b}.tile strong{display:block;margin-bottom:5px}.muted{color:#b8c4df;font-size:13px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}.row button.active{background:var(--accent);border-color:transparent}.setting{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#toast{position:absolute;top:78px;right:18px;background:#101a2deF;padding:12px 16px;border:1px solid var(--line);border-radius:12px;display:none}
+@media(max-width:520px){header{padding:0 14px}.topright{gap:7px;font-size:11px}#icons{grid-template-columns:repeat(3,78px);gap:10px;padding:16px}.window{top:10%;max-height:76vh}#dock{bottom:12px}}
+</style>
+</head>
+<body>
+<div id="desktop" data-os="Windows 11">
+<header><div class="brand">ALL<span>OS</span> <small style="font-weight:400;letter-spacing:0;color:#c5d0ef"> / simulator</small></div><div class="topright"><span id="oslabel">Windows 11</span><span id="clock">18:36</span></div></header>
+<div id="icons">
+<button class="desktop-icon" onclick="openApp('computer')"><span class="emoji">🖥️</span>Цей комп’ютер</button>
+<button class="desktop-icon" onclick="openApp('browser')"><span class="emoji">🌐</span>Браузер</button>
+<button class="desktop-icon" onclick="openApp('files')"><span class="emoji">📁</span>Файли</button>
+<button class="desktop-icon" onclick="openApp('settings')"><span class="emoji">⚙️</span>Параметри</button>
+<button class="desktop-icon" onclick="openApp('about')"><span class="emoji">💿</span>Про ALL OS</button>
+</div>
+<div id="start">
+<div class="starthead"><strong id="starttitle">Меню «Пуск»</strong><span class="muted">ALL OS</span></div>
+<div class="apps">
+<button onclick="openApp('computer')">🖥️<span>Комп’ютер</span></button><button onclick="openApp('browser')">🌐<span>Браузер</span></button><button onclick="openApp('files')">📁<span>Файли</span></button><button onclick="openApp('settings')">⚙️<span>Параметри</span></button><button onclick="openApp('terminal')">⌨️<span>Термінал</span></button><button onclick="openApp('about')">💿<span>Про систему</span></button>
+</div>
+</div>
+<div id="dock">
+<button class="dockbtn" title="Меню систем" onclick="toggleStart()">◈</button>
+<button class="dockbtn" title="Комп’ютер" onclick="openApp('computer')">🖥️</button>
+<button class="dockbtn" title="Браузер" onclick="openApp('browser')">🌐</button>
+<button class="dockbtn" title="Файли" onclick="openApp('files')">📁</button>
+<button class="dockbtn" title="Параметри" onclick="openApp('settings')">⚙️</button>
+</div>
+<div id="toast"></div>
+<section class="window" id="window">
+<div class="winbar"><span id="wintitle">Вікно</span><button class="close" onclick="closeApp()">✕</button></div>
+<div class="winbody" id="winbody"></div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);let currentOS='Windows 11';
+function toggleStart(){$('start').classList.toggle('show')}
+function closeApp(){$('window').classList.remove('open')}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function openApp(app){$('start').classList.remove('show');const w=$('winbody');let title='',html='';
+if(app==='settings'){title='Параметри';html='<h2>Персоналізація системи</h2><p class="muted">Вибери операційну систему для симуляції.</p><div class="row">'+['Windows 11','macOS','Linux','Android'].map(o=>'<button class="'+(o===currentOS?'active':'')+'" onclick="setOS(\''+o+'\')">'+o+'</button>').join('')+'</div><div class="setting"><span>Анімації інтерфейсу</span><span>Увімкнено</span></div><div class="setting"><span>Тема</span><span>Темна</span></div><div class="setting"><span>Версія симулятора</span><span>1.0</span></div>'}
+if(app==='about'){title='Про ALL OS';html='<h2>ALL OS Simulator</h2><p>Інтерактивна демонстрація робочого столу та елементів різних операційних систем.</p><div class="cards"><div class="tile"><strong>Проєкт</strong><span class="muted">ALL’S OS</span></div><div class="tile"><strong>Версія</strong><span class="muted">1.0.0</span></div><div class="tile"><strong>Режим</strong><span class="muted">Вебсимулятор</span></div></div><p class="muted">Це навчальна візуальна симуляція, а не справжня операційна система.</p>'}
+if(app==='computer'){title='Цей комп’ютер';html='<h2>Пристрої та диски</h2><div class="cards"><div class="tile">💽 <strong>Локальний диск (C:)</strong><span class="muted">120 ГБ · демонстраційно</span></div><div class="tile">📀 <strong>DVD-дисковод</strong><span class="muted">Немає носія</span></div><div class="tile">🧠 <strong>Пам’ять</strong><span class="muted">8 ГБ · віртуально</span></div></div>'}
+if(app==='files'){title='Файловий менеджер';html='<div class="row"><button onclick="toast(\'Відкрито: Головна\')">⌂ Головна</button><button onclick="toast(\'Папка Документи порожня\')">📄 Документи</button><button onclick="toast(\'Папка Завантаження порожня\')">⬇ Завантаження</button></div><div class="tile">📁 Робочий стіл <span class="muted"> · 5 елементів</span></div><div class="tile">📁 Зображення <span class="muted"> · 0 елементів</span></div><div class="tile">📁 Музика <span class="muted"> · 0 елементів</span></div>'}
+if(app==='browser'){title='Вебпереглядач';html='<h2>Демонстраційний браузер</h2><div class="row"><input id="address" value="https://example.com" style="flex:1;min-width:150px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0d1528;color:white"><button onclick="browserGo()">Перейти</button></div><div class="tile" id="browserresult"><strong>Вітаємо!</strong><p class="muted">Це макет вікна браузера. Перехід на зовнішні сайти не виконується.</p></div>'}
+if(app==='terminal'){title='Термінал';html='<div style="font-family:monospace;background:#080e19;padding:14px;border-radius:12px;min-height:170px"><div>ALL-OS Terminal [Version 1.0]</div><div>Введи help для списку команд.</div><div style="display:flex;margin-top:12px"><span>all-os&gt;&nbsp;</span><input id="cmd" style="flex:1;background:transparent;color:#b9ffc9;border:0;outline:0" onkeydown="if(event.key===\'Enter\')runCmd()"></div><div id="output" style="color:#b9ffc9"></div></div>'}
+$('wintitle').textContent=title;$('winbody').innerHTML=html;$('window').classList.add('open')}
+function setOS(os){currentOS=os;$('desktop').dataset.os=os;$('oslabel').textContent=os;$('starttitle').textContent=os==='Windows 11'?'Меню «Пуск»':os==='macOS'?'Launchpad':os==='Linux'?'Меню програм':'Головний екран';openApp('settings');toast('Активовано режим '+os)}
+function browserGo(){let v=$('address').value;$('browserresult').innerHTML='<strong>Сторінка недоступна в деморежимі</strong><p class="muted">'+v.replace(/[<>]/g,'')+'</p>'}
+function runCmd(){let c=$('cmd').value.trim().toLowerCase();let m={help:'Доступні команди: help, ver, os, clear','ver':'ALL OS Simulator 1.0.0','os':'Поточна система: '+currentOS,'clear':''};$('output').textContent=m[c]??'Невідома команда. Введи help.';if(c==='clear')$('output').textContent='';$('cmd').value=''}
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,10000);
+document.addEventListener('click',e=>{if(!$('start').contains(e.target)&&!e.target.closest('#dock button'))$('start').classList.remove('show')});
+</script>
+</body>
+</html>
